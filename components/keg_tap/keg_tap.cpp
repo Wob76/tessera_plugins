@@ -357,7 +357,7 @@ class KegTile : public tessera::Tile {
 
   void apply_state_colors() {
     const theme::Role surface_role = !empty_ && pouring_ ? theme::ACCENT_TINT : theme::CARD;
-    const theme::Role primary_text = empty_ ? theme::MUTED : theme::INK;
+    const theme::Role count_text = empty_ ? theme::MUTED : low_stock_ ? theme::MARK_AMBER : theme::INK;
     const theme::Role secondary_text = empty_ ? theme::SUBTLE : theme::INK_SOFT;
     const theme::Role icon_color = empty_ ? theme::MUTED : pouring_ ? theme::ON_ACCENT : theme::ACCENT;
     lv_obj_set_style_bg_opa(surface_, LV_OPA_COVER, 0);
@@ -371,12 +371,12 @@ class KegTile : public tessera::Tile {
     }
     lv_obj_set_style_text_color(icon_label_, theme::color(icon_color), 0);
     ui::set_color(title_, empty_ ? theme::SUBTLE : theme::MUTED);
-    ui::set_color(glasses_label_, primary_text);
+    ui::set_color(glasses_label_, count_text);
     ui::set_color(unit_label_, secondary_text);
     ui::set_color(volume_label_, secondary_text);
     ui::set_color(flow_label_, empty_ ? theme::SUBTLE
                                       : pouring_ ? theme::ACCENT
-                                                 : low_stock_ ? theme::MARK_AMBER : theme::MUTED);
+                                                 : theme::MUTED);
   }
 
   const KegTap *plugin_;

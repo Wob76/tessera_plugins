@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.23
+
+- Highlight the remaining glass count in amber when stock is low; keep Ready neutral.
+
 ## 0.4.22
 
 - Send keg select actions using the Tessera plugin API's JSON fields argument.

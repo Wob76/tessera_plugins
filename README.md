@@ -15,6 +15,7 @@ against the blue tile. Tap a tile to open its keg action menu, matching the
 options of the corresponding Home Assistant select entity; the requested action stays checked in the menu after it is
 sent. Pouring tints the tile pale blue behind the amber fill. At zero glasses the tile dims and replaces the volume and count with a
 large, centered Empty status.
+When five or fewer glasses remain, the count is highlighted in amber while the Ready status stays neutral.
 
 ## What you need
 
