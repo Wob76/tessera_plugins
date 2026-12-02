@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.27
+
+- Fix a const-correctness error that prevented keg tiles from opening the history card.
+
 ## 0.4.26
 
 - Open a native-style, range-selectable history graph when a keg tile is tapped; keep its action menu available from
