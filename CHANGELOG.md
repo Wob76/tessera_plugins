@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.29
+
+- Accept a single Home Assistant history state list when its response key differs from the requested entity ID.
+
 ## 0.4.28
 
 - Parse Home Assistant's keyed, compact history responses so recorded states appear in the graph.

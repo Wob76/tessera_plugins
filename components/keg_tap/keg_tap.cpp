@@ -687,7 +687,7 @@ class KegHistoryCard : public tessera::Card {
       states = first.is<JsonArrayConst>() ? first.as<JsonArrayConst>() : response;
     } else if (result.is<JsonObjectConst>()) {
       const JsonObjectConst entities = result.as<JsonObjectConst>();
-      const JsonVariantConst entity_states = entities[entity_];
+      const JsonVariantConst entity_states = entities[entity_.c_str()];
       if (entity_states.is<JsonArrayConst>()) {
         states = entity_states.as<JsonArrayConst>();
       } else if (entities.size() == 0) {
@@ -695,9 +695,25 @@ class KegHistoryCard : public tessera::Card {
         set_status(plugin_->text("history_no_data"));
         return;
       } else {
-        ESP_LOGE(TAG, "History response for %s did not contain its state list", entity_.c_str());
-        set_status(plugin_->text("history_unavailable"));
-        return;
+        size_t array_count = 0;
+        JsonArrayConst only_array;
+        for (JsonPairConst pair : entities) {
+          const JsonVariantConst value = pair.value();
+          ESP_LOGW(TAG, "History response key '%s' has %s", pair.key().c_str(),
+                   value.is<JsonArrayConst>() ? "an array" : "a non-array value");
+          if (value.is<JsonArrayConst>()) {
+            ++array_count;
+            only_array = value.as<JsonArrayConst>();
+          }
+        }
+        if (array_count == 1) {
+          ESP_LOGW(TAG, "Using the only state list returned for %s", entity_.c_str());
+          states = only_array;
+        } else {
+          ESP_LOGE(TAG, "History response for %s did not contain its state list", entity_.c_str());
+          set_status(plugin_->text("history_unavailable"));
+          return;
+        }
       }
     } else {
       ESP_LOGE(TAG, "History response for %s did not contain a state list", entity_.c_str());

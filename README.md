@@ -62,8 +62,9 @@ entities in the screen inputs if your Home Assistant IDs differ.
   if the binary sensor update is delayed or unavailable. The tile does not recalculate volume or glass counts.
 - The plugin reads the selected sensors through ESPHome's native Home Assistant sensor platforms. The history card
   requests recorded states from Home Assistant and plots the configured volume entity; its **Actions** button sends the
-  selected option to the configured Home Assistant select entity. The existing ESPHome selects implement the keg and
-  CO2 calibration and scale actions.
+  selected option to the configured Home Assistant select entity. The history parser supports Home Assistant's
+  entity-keyed response and a single returned state list when its key differs from the configured entity. The existing
+  ESPHome selects implement the keg and CO2 calibration and scale actions.
 - Home Assistant's history response is bounded by Tessera's plugin-message size limit. The graph requests minimal,
   significant sensor changes and keeps a bounded set of points, so a very active sensor may be sampled more sparsely
   in the 1-week view.
