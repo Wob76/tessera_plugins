@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.26
+
+- Open a native-style, range-selectable history graph when a keg tile is tapped; keep its action menu available from
+  the history card.
+- Add a CO2 sensor tile with the same history flow and its own action menu.
+
 ## 0.4.25
 
 - Highlight the Empty status in amber, matching the low-stock warning.
