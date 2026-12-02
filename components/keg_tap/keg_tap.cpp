@@ -137,7 +137,11 @@ class KegTile : public tessera::Tile {
     char volume_text[24];
     const float volume = volume_ == nullptr ? NAN : volume_->state;
     if (std::isfinite(volume)) {
-      std::snprintf(volume_text, sizeof(volume_text), "%.1f L", volume);
+      if (volume >= 0.0f && volume < 1.0f) {
+        std::snprintf(volume_text, sizeof(volume_text), "%.0f mL", volume * 1000.0f);
+      } else {
+        std::snprintf(volume_text, sizeof(volume_text), "%.1f L", volume);
+      }
     } else {
       std::snprintf(volume_text, sizeof(volume_text), "-- L");
     }
@@ -179,7 +183,7 @@ class KegTile : public tessera::Tile {
     const int content_height = std::max(0, content_bottom - content_top);
     set_hidden(glasses_label_, empty_);
     set_hidden(unit_label_, empty_);
-    set_hidden(volume_label_, empty_);
+    set_hidden(volume_label_, false);
 
     lv_obj_set_size(icon_label_, icon_font_size, icon_font_height);
     lv_obj_set_pos(icon_label_, icon_x + (icon_slot_size - icon_font_size) / 2,
@@ -192,11 +196,20 @@ class KegTile : public tessera::Tile {
     lv_obj_set_size(title_, title_width, title_height);
 
     if (empty_) {
-      const int status_height = ui::line_height(Font::HEADLINE);
       ui::set_font(flow_label_, Font::HEADLINE);
       lv_obj_set_style_text_align(flow_label_, LV_TEXT_ALIGN_CENTER, 0);
-      lv_obj_set_size(flow_label_, width_ - pad * 2, status_height);
-      lv_obj_set_pos(flow_label_, pad, content_top + std::max(0, (content_height - status_height) / 2));
+      ui::set_font(volume_label_, Font::BODY);
+      const int status_height = ui::line_height(Font::HEADLINE);
+      const int volume_height = ui::line_height(Font::BODY);
+      const int empty_gap = ui::px(4);
+      const int stack_height = status_height + empty_gap + volume_height;
+      const int stack_y = content_top + std::max(0, (content_height - stack_height) / 2);
+      const int content_width = width_ - pad * 2;
+      lv_obj_set_size(flow_label_, content_width, status_height);
+      lv_obj_set_pos(flow_label_, pad, stack_y);
+      lv_obj_set_style_text_align(volume_label_, LV_TEXT_ALIGN_CENTER, 0);
+      lv_obj_set_size(volume_label_, content_width, volume_height);
+      lv_obj_set_pos(volume_label_, pad, stack_y + status_height + empty_gap);
     } else {
       ui::set_font(flow_label_, Font::BODY);
       if (narrow_tall_layout) {
@@ -374,7 +387,7 @@ class KegTile : public tessera::Tile {
     ui::set_color(glasses_label_, count_text);
     ui::set_color(unit_label_, secondary_text);
     ui::set_color(volume_label_, secondary_text);
-    ui::set_color(flow_label_, empty_ ? theme::SUBTLE
+    ui::set_color(flow_label_, empty_ ? theme::MARK_AMBER
                                       : pouring_ ? theme::ACCENT
                                                  : theme::MUTED);
   }

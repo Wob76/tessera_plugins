@@ -14,7 +14,7 @@ pour status appears at the top right. The fridge glyph has no background badge a
 against the blue tile. Tap a tile to open its keg action menu, matching the
 options of the corresponding Home Assistant select entity; the requested action stays checked in the menu after it is
 sent. Pouring tints the tile pale blue behind the amber fill. At zero glasses the tile dims and replaces the volume and count with a
-large, centered Empty status.
+large, centered amber Empty status with the remaining volume beneath it. Volumes below 1 L are shown in mL.
 When five or fewer glasses remain, the count is highlighted in amber while the Ready status stays neutral.
 
 ## What you need

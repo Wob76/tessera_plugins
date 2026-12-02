@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.25
+
+- Highlight the Empty status in amber, matching the low-stock warning.
+
+## 0.4.24
+
+- Keep remaining volume visible in the empty state and show sub-litre volumes in millilitres.
+
 ## 0.4.23
 
 - Highlight the remaining glass count in amber when stock is low; keep Ready neutral.
