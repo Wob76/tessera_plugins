@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.28
+
+- Parse Home Assistant's keyed, compact history responses so recorded states appear in the graph.
+
 ## 0.4.27
 
 - Fix a const-correctness error that prevented keg tiles from opening the history card.

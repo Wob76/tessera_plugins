@@ -44,7 +44,8 @@ button exposes the CO2 scale controls.
    `select.keg_scales_keg_1_control_action`, `select.keg_scales_keg_2_control_action`,
    `sensor.keg_scales_keg_1_remaining_volume`, `sensor.keg_scales_keg_2_remaining_volume`,
    `select.keg_scales_co2_control_action`, and `sensor.keg_scales_co2_content_weight`; change them if your entity IDs
-   differ. Allow the plugin's `history/history_during_period` Home Assistant command for history, and enable
+   differ. Allow the plugin's `history/history_during_period` Home Assistant command for history, and make sure the
+   Home Assistant account used by Tessera can read the selected sensor and that its history is recorded. Enable
    Home Assistant actions in Tessera's integration options and allow `select.select_option` for the action menu.
 
 The default entity IDs match the `keg_scales.yaml` configuration in the smart_kegerator project. Select different

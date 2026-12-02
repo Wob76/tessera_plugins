@@ -675,32 +675,41 @@ class KegHistoryCard : public tessera::Card {
       return;
     }
 
+    JsonArrayConst states;
     const JsonVariantConst result = message["result"];
-    if (!result.is<JsonArrayConst>()) {
-      ESP_LOGE(TAG, "History response for %s did not contain a result list", entity_.c_str());
+    if (result.is<JsonArrayConst>()) {
+      const JsonArrayConst response = result.as<JsonArrayConst>();
+      if (response.size() == 0) {
+        set_status(plugin_->text("history_no_data"));
+        return;
+      }
+      const JsonVariantConst first = response[0];
+      states = first.is<JsonArrayConst>() ? first.as<JsonArrayConst>() : response;
+    } else if (result.is<JsonObjectConst>()) {
+      const JsonObjectConst entities = result.as<JsonObjectConst>();
+      const JsonVariantConst entity_states = entities[entity_];
+      if (entity_states.is<JsonArrayConst>()) {
+        states = entity_states.as<JsonArrayConst>();
+      } else if (entities.size() == 0) {
+        ESP_LOGW(TAG, "History for %s is empty or not readable by Home Assistant", entity_.c_str());
+        set_status(plugin_->text("history_no_data"));
+        return;
+      } else {
+        ESP_LOGE(TAG, "History response for %s did not contain its state list", entity_.c_str());
+        set_status(plugin_->text("history_unavailable"));
+        return;
+      }
+    } else {
+      ESP_LOGE(TAG, "History response for %s did not contain a state list", entity_.c_str());
       set_status(plugin_->text("history_unavailable"));
       return;
-    }
-    const JsonArrayConst response = result.as<JsonArrayConst>();
-    if (response.size() == 0) {
-      set_status(plugin_->text("history_no_data"));
-      return;
-    }
-
-    JsonArrayConst states;
-    const JsonVariantConst first = response[0];
-    if (first.is<JsonArrayConst>()) {
-      states = first.as<JsonArrayConst>();
-    } else {
-      states = response;
     }
 
     point_count_ = 0;
     for (JsonVariantConst item : states) {
       const JsonObjectConst state = item.as<JsonObjectConst>();
-      const JsonVariantConst state_value = state["state"];
-      const char *timestamp = state["last_changed"] | "";
-      if (timestamp[0] == '\0') timestamp = state["last_updated"] | "";
+      JsonVariantConst state_value = state["state"];
+      if (state_value.isUnbound()) state_value = state["s"];
       float value = NAN;
       if (state_value.is<const char *>()) {
         const char *text = state_value.as<const char *>();
@@ -712,7 +721,11 @@ class KegHistoryCard : public tessera::Card {
       }
 
       uint32_t time = 0;
-      if (std::isfinite(value) && parse_timestamp(timestamp, time)) append_point(time, value);
+      if (std::isfinite(value) &&
+          (parse_timestamp(state["last_changed"], time) || parse_timestamp(state["last_updated"], time) ||
+           parse_timestamp(state["lc"], time) || parse_timestamp(state["lu"], time))) {
+        append_point(time, value);
+      }
     }
 
     if (point_count_ == 0) {
@@ -779,6 +792,18 @@ class KegHistoryCard : public tessera::Card {
       return false;
     }
     if (seconds < 0 || seconds > UINT32_MAX) return false;
+    result = static_cast<uint32_t>(seconds);
+    return true;
+  }
+
+  static bool parse_timestamp(JsonVariantConst timestamp, uint32_t &result) {
+    if (timestamp.is<const char *>()) return parse_timestamp(timestamp.as<const char *>(), result);
+    if (!(timestamp.is<double>() || timestamp.is<float>() || timestamp.is<int>() || timestamp.is<unsigned int>() ||
+          timestamp.is<long>() || timestamp.is<unsigned long>())) {
+      return false;
+    }
+    const double seconds = timestamp.as<double>();
+    if (!std::isfinite(seconds) || seconds < 0 || seconds > UINT32_MAX) return false;
     result = static_cast<uint32_t>(seconds);
     return true;
   }
