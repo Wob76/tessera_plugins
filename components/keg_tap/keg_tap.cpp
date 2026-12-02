@@ -25,7 +25,7 @@ constexpr float TWO_PI = 6.2831853071795864769f;
 
 class KegTile : public tessera::Tile {
  public:
-  KegTile(const KegTap *plugin, bool keg2)
+  KegTile(KegTap *plugin, bool keg2)
       : plugin_(plugin),
         keg2_(keg2),
         volume_(plugin->volume(keg2)),
@@ -400,7 +400,7 @@ class KegTile : public tessera::Tile {
                                                  : theme::MUTED);
   }
 
-  const KegTap *plugin_;
+  KegTap *plugin_;
   bool keg2_;
   bool wide_ = false;
   bool tall_ = false;
