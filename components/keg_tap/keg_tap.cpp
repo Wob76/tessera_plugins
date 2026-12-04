@@ -24,6 +24,24 @@ constexpr size_t MAX_FILL_SEGMENTS = 24;
 constexpr size_t MAX_BUBBLES = 6;
 constexpr float TWO_PI = 6.2831853071795864769f;
 
+static bool state_as_text(JsonVariantConst state, std::string &text) {
+  if (state.is<const char *>()) {
+    const char *value = state.as<const char *>();
+    if (value == nullptr) return false;
+    text = value;
+    return true;
+  }
+  if (state.is<float>() || state.is<double>() || state.is<int>()) {
+    const double value = state.as<double>();
+    if (!std::isfinite(value)) return false;
+    char formatted[32];
+    std::snprintf(formatted, sizeof(formatted), "%.2f", value);
+    text = formatted;
+    return true;
+  }
+  return false;
+}
+
 class KegTile : public tessera::Tile {
  public:
   KegTile(KegTap *plugin, bool keg2)
@@ -473,8 +491,12 @@ class Co2Tile : public tessera::Tile {
   }
 
   void on_state(JsonObjectConst data) override {
-    state_ = data["state"] | "--";
-    unit_ = data["attributes"]["unit_of_measurement"] | "kg";
+    JsonVariantConst state = data["state"];
+    if (state.isUnbound()) state = data["s"];
+    std::string value;
+    if (state_as_text(state, value)) state_ = value;
+    const char *unit = data["attributes"]["unit_of_measurement"] | "";
+    if (unit[0] != '\0') unit_ = unit;
     const char *entity_name = data["name"] | "";
     if (entity_name[0] != '\0') entity_name_ = entity_name;
   }
@@ -557,9 +579,10 @@ class Co2Tile : public tessera::Tile {
                                                    (tape_ticks_.size() - 1) / 2) /
                                                   (tape_ticks_.size() - 1));
       const bool major = i % 5 == 0 || i + 1 == tape_ticks_.size();
-      const int tick_height = std::max(1, ruler_height * (major ? 60 : 30) / 100);
-      lv_obj_set_size(tape_ticks_[i], std::max(1, ui::px(1)), tick_height);
-      lv_obj_set_pos(tape_ticks_[i], x, ruler_base - tick_height);
+      const int tick_height = std::max(ui::px(4), ruler_height * (major ? 80 : 55) / 100);
+      const int tick_width = std::max(2, ui::px(2));
+      lv_obj_set_size(tape_ticks_[i], tick_width, tick_height);
+      lv_obj_set_pos(tape_ticks_[i], x - tick_width / 2, ruler_base - tick_height);
     }
 
     if (valid_state()) {
@@ -772,11 +795,10 @@ class KegHistoryCard : public tessera::Card {
 
   void on_state(JsonObjectConst data) override {
     if (!co2_) return;
-    const JsonVariantConst state = data["state"];
-    if (!state.isUnbound()) {
-      const char *value = state.as<const char *>();
-      if (value != nullptr) live_value_ = value;
-    }
+    JsonVariantConst state = data["state"];
+    if (state.isUnbound()) state = data["s"];
+    std::string value;
+    if (state_as_text(state, value)) live_value_ = value;
     const char *unit = data["attributes"]["unit_of_measurement"] | "";
     if (unit[0] != '\0') unit_ = unit;
     else if (unit_.empty()) unit_ = "kg";

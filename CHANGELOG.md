@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.33
+
+- Accept numeric or text CO2 state updates so the live weight is shown on both the tile and history card.
+- Make the CO2 tape ruler marks more visible on the 4-inch display.
+
 ## 0.4.32
 
 - Style the CO2 tile like Tessera's Meter > Tape look, with a 0-2.6 kg ruler and low-weight color thresholds.

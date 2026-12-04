@@ -57,7 +57,8 @@ entities in the screen inputs if your Home Assistant IDs differ.
 - Home Assistant sensor and text entities are read by ESPHome's native Home Assistant platforms on the screen.
 - Tessera's plugin tile reads those sensor states and updates its labels once per second.
 - The CO2 tile receives the selected Home Assistant sensor state from Tessera. Its history entity option defaults to
-  `sensor.keg_scales_co2_content_weight`; change it if the selected sensor has a different entity ID.
+  `sensor.keg_scales_co2_content_weight`; change it if the selected sensor has a different entity ID. Both text and
+  numeric state updates are supported for the live weight shown on the tile and history card.
 - The CO2 tape ruler spans 0 to 2.6 kg, with red through 0.3 kg, amber through 0.6 kg, and green above that range.
 - The flow binary sensor gates the pour-rate display, retaining the scale configuration's debounce and delayed-off
   behavior. The displayed pour status also checks the configured pour-rate sensor as a fallback, so it still appears
