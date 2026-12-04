@@ -12,13 +12,14 @@ in Home Assistant. While the keg's flow binary sensor is on, the tile also shows
 in the left column and remaining volume in the right; the count and volume values use matching text sizes. Ready or
 pour status appears at the top right. The fridge glyph has no background badge and switches to white while pouring for contrast
 against the blue tile. Tap a keg tile to open a history card for its remaining-volume sensor. The card follows Tessera's
-native history layout with a live value, a graph, and 1-hour, 24-hour, and 1-week ranges. Its **Actions** button opens
-the matching action menu; the requested action stays checked after it is sent. Pouring tints the tile pale blue behind the amber fill.
+native history layout with a live value, a smoothed, filled graph, high/low values and times, and 1-hour, 24-hour, and
+1-week ranges. Its **Actions** button opens the matching action menu; the requested action stays checked after it is
+sent. Pouring tints the tile pale blue behind the amber fill.
 At zero glasses the tile dims and replaces the volume and count with a
 large, centered amber Empty status with the remaining volume beneath it. Volumes below 1 L are shown in mL.
 When five or fewer glasses remain, the count is highlighted in amber while the Ready status stays neutral.
-The **CO2 Bottle** tile displays the selected sensor's live weight and opens the same history view on tap; its **Actions**
-button exposes the CO2 scale controls.
+The **CO2 Bottle** tile follows Tessera's Meter > Tape look with a 0-2.6 kg ruler, a live weight, and red/amber/green
+thresholds at 0.3 kg and 0.6 kg. Tap it to open the history view; its **Actions** button exposes the CO2 scale controls.
 
 ## What you need
 
@@ -57,14 +58,16 @@ entities in the screen inputs if your Home Assistant IDs differ.
 - Tessera's plugin tile reads those sensor states and updates its labels once per second.
 - The CO2 tile receives the selected Home Assistant sensor state from Tessera. Its history entity option defaults to
   `sensor.keg_scales_co2_content_weight`; change it if the selected sensor has a different entity ID.
+- The CO2 tape ruler spans 0 to 2.6 kg, with red through 0.3 kg, amber through 0.6 kg, and green above that range.
 - The flow binary sensor gates the pour-rate display, retaining the scale configuration's debounce and delayed-off
   behavior. The displayed pour status also checks the configured pour-rate sensor as a fallback, so it still appears
   if the binary sensor update is delayed or unavailable. The tile does not recalculate volume or glass counts.
 - The plugin reads the selected sensors through ESPHome's native Home Assistant sensor platforms. The history card
-  requests recorded states from Home Assistant and plots the configured volume entity; its **Actions** button sends the
-  selected option to the configured Home Assistant select entity. The history parser supports Home Assistant's
-  entity-keyed response and a single returned state list when its key differs from the configured entity. The existing
-  ESPHome selects implement the keg and CO2 calibration and scale actions.
+  requests recorded states from Home Assistant and reduces them to 24 time-weighted buckets, while tracking recorded
+  highs and lows separately. It draws a smoothed filled trend, rounded value-axis ticks, time ticks, and a live-value
+  marker. Its **Actions** button sends the selected option to the configured Home Assistant select entity. The history
+  parser supports Home Assistant's entity-keyed response and a single returned state list when its key differs from
+  the configured entity. The existing ESPHome selects implement the keg and CO2 calibration and scale actions.
 - Home Assistant's history response is bounded by Tessera's plugin-message size limit. The graph requests minimal,
   significant sensor changes and keeps a bounded set of points, so a very active sensor may be sampled more sparsely
   in the 1-week view.

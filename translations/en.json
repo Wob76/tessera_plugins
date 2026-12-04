@@ -18,6 +18,8 @@
     "history_loading": "Loading history...",
     "history_unavailable": "History unavailable",
     "history_no_data": "No history available",
+    "history_high": "High",
+    "history_low": "Low",
     "history_actions": "Actions",
     "history_now": "Now",
     "history_1_hour_ago": "1 hour ago",

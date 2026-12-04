@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.32
+
+- Style the CO2 tile like Tessera's Meter > Tape look, with a 0-2.6 kg ruler and low-weight color thresholds.
+
+## 0.4.31
+
+- Keep the CO2 live weight visible when history-card refreshes do not include a new state or unit.
+
+## 0.4.30
+
+- Match the native history graph more closely with time-weighted buckets, a smoothed filled trend, rounded axes,
+  high/low values and times, and a live marker.
+
 ## 0.4.29
 
 - Accept a single Home Assistant history state list when its response key differs from the requested entity ID.
