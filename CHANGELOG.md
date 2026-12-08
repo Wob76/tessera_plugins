@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.4.33
+
+- Accept numeric or text CO2 state updates so the live weight is shown on both the tile and history card.
+- Make the CO2 tape ruler marks more visible on the 4-inch display.
+
+## 0.4.32
+
+- Style the CO2 tile like Tessera's Meter > Tape look, with a 0-2.6 kg ruler and low-weight color thresholds.
+
+## 0.4.31
+
+- Keep the CO2 live weight visible when history-card refreshes do not include a new state or unit.
+
+## 0.4.30
+
+- Match the native history graph more closely with time-weighted buckets, a smoothed filled trend, rounded axes,
+  high/low values and times, and a live marker.
+
+## 0.4.29
+
+- Accept a single Home Assistant history state list when its response key differs from the requested entity ID.
+
+## 0.4.28
+
+- Parse Home Assistant's keyed, compact history responses so recorded states appear in the graph.
+
+## 0.4.27
+
+- Fix a const-correctness error that prevented keg tiles from opening the history card.
+
+## 0.4.26
+
+- Open a native-style, range-selectable history graph when a keg tile is tapped; keep its action menu available from
+  the history card.
+- Add a CO2 sensor tile with the same history flow and its own action menu.
+
 ## 0.4.25
 
 - Highlight the Empty status in amber, matching the low-stock warning.

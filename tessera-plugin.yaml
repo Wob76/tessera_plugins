@@ -1,5 +1,5 @@
 id: keg_tap
-version: 0.4.25
+version: 0.4.33
 api: "0.12"
 icon: fridge
 maintainer: Wob76
@@ -12,6 +12,8 @@ boards: any
 flash_kb: 8
 
 permissions:
+  ha_commands:
+    - history/history_during_period
   home_assistant_actions:
     - select.select_option
   read_entities:
@@ -43,6 +45,7 @@ tiles:
     example: tile_keg1_example
     options:
       - { id: action_entity, kind: text, label: input_keg1_action_entity, hint: input_action_entity_hint, default: "select.keg_scales_keg_1_control_action" }
+      - { id: history_entity, kind: text, label: input_keg1_history_entity, hint: input_history_entity_hint, default: "sensor.keg_scales_keg_1_remaining_volume" }
   - id: keg2
     name: tile_keg2
     icon: fridge
@@ -51,6 +54,20 @@ tiles:
     example: tile_keg2_example
     options:
       - { id: action_entity, kind: text, label: input_keg2_action_entity, hint: input_action_entity_hint, default: "select.keg_scales_keg_2_control_action" }
+      - { id: history_entity, kind: text, label: input_keg2_history_entity, hint: input_history_entity_hint, default: "sensor.keg_scales_keg_2_remaining_volume" }
+  - id: co2
+    name: tile_co2
+    icon: fridge
+    domains: [sensor]
+    attributes: [unit_of_measurement]
+    sizes: { min: 1x1, max: 2x2 }
+    memory: 2000
+    example: tile_co2_example
+    options:
+      - { id: action_entity, kind: text, label: input_co2_action_entity, hint: input_action_entity_hint, default: "select.keg_scales_co2_control_action" }
+      - { id: history_entity, kind: text, label: input_co2_history_entity, hint: input_history_entity_hint, default: "sensor.keg_scales_co2_content_weight" }
 
 cards:
+  - { id: history, name: keg_history_card }
   - { id: actions, name: keg_actions_card }
+  - { id: co2_actions, name: co2_actions_card }
